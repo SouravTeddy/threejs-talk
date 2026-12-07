@@ -14,6 +14,16 @@ python3 -m http.server 8090
 
 Three.js and fonts load from the web (jsDelivr, Google Fonts), so you need internet.
 
+## Live mode (for talks over Teams or Google Meet)
+
+Talk on the call as usual, but instead of sharing your screen, send everyone the deck link.
+
+- **Audience link:** `https://souravteddy.github.io/threejs-talk/`. While you're presenting, everyone's screen follows your slide and they can't wander off, but they can play with each slide themselves, send emoji reactions and post comments everyone sees.
+- **Presenter link:** the same address plus `#k=` and your private key. Only that link can move the room: slide changes are signed with the key, and audience browsers ignore anything unsigned. Never share it.
+- When you stop presenting, the audience link goes back to normal free browsing after about 12 seconds.
+- Runs on Supabase Realtime broadcast: nothing is stored. Late joiners land on your current slide and get recent comments.
+- Want a separate room for a second talk? Add `?room=name` to both links.
+
 ## Keys
 
 - → / Space / PageDown: next · ← / PageUp: previous (works with most clickers)

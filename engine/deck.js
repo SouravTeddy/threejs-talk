@@ -2,6 +2,7 @@
 // plus a scene manager that mounts one live Three.js scene per slide on a shared canvas.
 import * as THREE from 'three';
 import { SCENES } from './scenes.js';
+import { initLive } from './live.js';
 
 const slides = [...document.querySelectorAll('.slide')];
 const dotsEl = document.querySelector('.dots');
@@ -81,8 +82,10 @@ function mount(slide) {
 }
 
 // ---------- navigation ----------
-let cur = -1, busy = false;
-function go(i, dir) {
+let cur = -1, busy = false, locked = false;
+const changeListeners = [];
+function go(i, dir, force) {
+  if (locked && !force) return;
   if (i < 0 || i >= slides.length || i === cur || busy) return;
   dir = dir || (i > cur ? 'next' : 'prev');
   const prev = slides[cur], next = slides[i];
@@ -104,6 +107,7 @@ function go(i, dir) {
   notesBody.innerHTML = sp ? sp.innerHTML : '<i>No notes for this slide.</i>';
   history.replaceState(null, '', '#' + (i + 1));
   mount(next);
+  changeListeners.forEach(f => f(i));
   setTimeout(() => { busy = false; }, 120);
 }
 const nextSlide = () => go(cur + 1, 'next');
@@ -112,7 +116,9 @@ document.querySelector('.nav-next').onclick = nextSlide;
 document.querySelector('.nav-prev').onclick = prevSlide;
 
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
+  const t = e.target;
+  if (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'range')) return;
+  if (t.tagName === 'INPUT' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) return;
   if (['ArrowRight', 'PageDown', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); nextSlide(); }
   else if (['ArrowLeft', 'PageUp', 'ArrowUp'].includes(e.key)) { e.preventDefault(); prevSlide(); }
   else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
@@ -150,3 +156,12 @@ renderer.setAnimationLoop(() => {
 addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1), 10); if (n && n - 1 !== cur) go(Math.max(0, Math.min(slides.length - 1, n - 1))); });
 const start = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
 go(start, 'next');
+
+// ---------- live mode ----------
+function forceGo(i) { if (busy) { setTimeout(() => forceGo(i), 140); return; } go(i, undefined, true); }
+initLive({
+  go: i => forceGo(i),
+  getCur: () => cur,
+  onChange: f => changeListeners.push(f),
+  setLocked: v => { locked = v; document.body.classList.toggle('locked', v); },
+}).catch(err => console.warn('Live mode unavailable:', err));
