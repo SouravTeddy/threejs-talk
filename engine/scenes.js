@@ -116,6 +116,18 @@ export const SCENES = {
     };
   },
 
+  // ---------------------------------------------------------------- the basics: one lit cube, the "hello world" of Three.js
+  basics(ctx) {
+    const { scene, camera } = ctx;
+    camera.position.set(0, 1.4, 9); camera.lookAt(0, -0.2, 0);
+    warmLights(scene);
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.7, 1.7), new THREE.MeshStandardMaterial({ color: ACCENT2, roughness: 0.35 }));
+    const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.72, 1.72, 1.72)), new THREE.LineBasicMaterial({ color: CREAM, transparent: true, opacity: 0.35 }));
+    cube.add(wire); cube.rotation.set(0.45, 0.75, 0); scene.add(cube);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(2.6, 64), new THREE.MeshStandardMaterial({ color: 0x2a221e })); floor.rotation.x = -Math.PI / 2; floor.position.y = -1.9; scene.add(floor);
+    return { update(dt, t) { cube.rotation.y += dt * 0.5; cube.rotation.x = 0.45 + Math.sin(t * 0.4) * 0.15 + ctx.pointer.y * 0.25; cube.position.y = Math.sin(t * 0.8) * 0.12; } };
+  },
+
   // ---------------------------------------------------------------- the cursor becomes a ray
   ray(ctx) {
     const { scene, camera, opts } = ctx;

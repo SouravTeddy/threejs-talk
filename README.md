@@ -32,11 +32,11 @@ Talk on the call as usual, but instead of sharing your screen, send everyone the
 
 ## Story
 
-1. **Play** (1–6): push blocks, feel a spring, part grass, paint with light. No explanations.
-2. **Not motion design** (7–11): a video plays vs a scene listens; their camera; frame budget; loops vs rules; what changes and what you keep.
-3. **Peel it back** (12–23): one canvas, WebGL, Three.js, the 4 parts, the render loop, then back to each opening trick: ray, spring, fake physics, shader, post-processing, instancing, baking.
-4. **How the sites are built** (24–28): the gallery, each site as a recipe, The Quiet Room and AI, a live AI-built scene.
-5. **What you can build** (29–33): ideas beyond websites, learning path, build this week, tools, close.
+1. **Play** (1–7): push blocks, feel a spring, part grass, paint with light. Then three words: GPU, WebGL, Three.js.
+2. **Not motion design** (8–12): a video plays vs a scene listens; their camera; frame budget; loops vs rules; what changes and what you keep.
+3. **Peel it back** (13–24): one canvas, WebGL, Three.js, the 4 parts, the render loop, then back to each opening trick: ray, spring, fake physics, shader, post-processing, instancing, baking.
+4. **How the sites are built** (25–29): the gallery, each site as a recipe, The Quiet Room and AI, a live AI-built scene.
+5. **What you can build** (30–34): ideas beyond websites, learning path, build this week, tools, close.
 
 ## Files
 

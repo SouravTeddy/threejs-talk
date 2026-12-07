@@ -159,7 +159,7 @@ go(start, 'next');
 
 // ---------- live mode ----------
 function forceGo(i) { if (busy) { setTimeout(() => forceGo(i), 140); return; } go(i, undefined, true); }
-initLive({
+if (!new URLSearchParams(location.search).has('print')) initLive({
   go: i => forceGo(i),
   getCur: () => cur,
   onChange: f => changeListeners.push(f),
