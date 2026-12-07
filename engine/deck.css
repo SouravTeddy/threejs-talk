@@ -159,3 +159,18 @@ body.locked .navbtn, body.locked .dot { opacity: .35; pointer-events: none; }
 .live-wrow input { flex-grow: 1; font: inherit; font-size: 15px; color: var(--ink); background: rgba(243,235,227,.06); border: 1px solid var(--faint); border-radius: 999px; padding: 10px 16px; }
 .live-wrow input:focus { outline: none; border-color: var(--accent); }
 .live-wcard .live-change { align-self: flex-start; margin-top: 4px; }
+/* links */
+.slide a[target=_blank] { text-decoration-thickness: 1px; }
+.slide a[target=_blank]:hover { color: var(--accent); }
+.gallery figure > a { display: block; border-radius: 10px; overflow: hidden; }
+.gallery figure > a img { transition: transform .4s ease; }
+.gallery figure > a:hover img { transform: scale(1.03); }
+.tools a.tool { color: var(--ink); text-decoration: none; }
+.tools a.tool b { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+.tools a.tool:hover b { color: var(--accent); }
+.links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 34px; margin-top: 14px; }
+.links h3 { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.links a { display: inline-block; font-size: clamp(14px, 1.15vw, 17px); color: var(--ink); margin: 0 14px 8px 0; }
+
+.links, .tools { background: rgba(18,15,14,.82); backdrop-filter: blur(6px); border: 1px solid var(--faint); border-radius: 14px; padding: 18px 22px; }
+.steps li > span { display: block; }

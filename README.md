@@ -36,7 +36,7 @@ Talk on the call as usual, but instead of sharing your screen, send everyone the
 2. **Not motion design** (8–12): a video plays vs a scene listens; their camera; frame budget; loops vs rules; what changes and what you keep.
 3. **Peel it back** (13–24): one canvas, WebGL, Three.js, the 4 parts, the render loop, then back to each opening trick: ray, spring, fake physics, shader, post-processing, instancing, baking.
 4. **How the sites are built** (25–29): the gallery, each site as a recipe, The Quiet Room and AI, a live AI-built scene.
-5. **What you can build** (30–34): ideas beyond websites, learning path, build this week, tools, close.
+5. **What you can build** (30–35): ideas beyond websites, learning path, build this week, tools, every link, close.
 
 ## Files
 
