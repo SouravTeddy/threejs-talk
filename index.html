@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How these Three.js sites are built</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine/deck.css">
+<script type="importmap">{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+} }</script>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div class="deck">
+
+<!-- ================= ACT 1 · PLAY ================= -->
+
+<section class="slide left" data-scene="rain" data-act-start="1">
+  <div class="content">
+    <div class="act in">A talk for designers</div>
+    <h1 class="in">How these Three.js sites are built</h1>
+    <p class="big in">Touch first. Explain later.</p>
+    <p class="in">Sourav · December 2026</p>
+  </div>
+  <aside class="speaker">Don't explain anything yet. "For the first few minutes I just want you to play. Then we'll take it apart."</aside>
+</section>
+
+<section class="slide top" data-scene="ray" data-focus="center">
+  <div class="content">
+    <div class="act in">Act 1 · Play</div>
+    <h2 class="in">Move your mouse.</h2>
+  </div>
+  <div class="hint">push the blocks around</div>
+  <aside class="speaker">Let them watch you sweep the cursor through. Say nothing about how. Just: "Feels physical, right?"</aside>
+</section>
+
+<section class="slide top" data-scene="spring" data-focus="center">
+  <div class="content">
+    <div class="act in">Act 1 · Play</div>
+    <h2 class="in">Now go left and right.</h2>
+    <p class="in">Watch both balls. Which one feels alive?</p>
+  </div>
+  <div class="hint">move left and right, fast then slow</div>
+  <aside class="speaker">Ask the room which one feels alive. Almost everyone picks the bottom one. Don't say "spring" yet.</aside>
+</section>
+
+<section class="slide top" data-scene="grass" data-focus="center" data-count="80000">
+  <div class="content">
+    <div class="act in">Act 1 · Play</div>
+    <h2 class="in">Run your hand through it.</h2>
+  </div>
+  <div class="hint">sweep across the meadow</div>
+  <aside class="speaker">Inspired by Touch Grass by RockENZO. Don't say how many blades yet; we'll come back to it.</aside>
+</section>
+
+<section class="slide top" data-scene="paint" data-focus="center">
+  <div class="content">
+    <div class="act in">Act 1 · Play</div>
+    <h2 class="in">Paint with light.</h2>
+  </div>
+  <div class="hint">draw with the cursor, fast and slow</div>
+  <aside class="speaker">This one isn't objects at all. Every pixel is calculated, and the screen remembers the last frame, so your strokes linger, drift up and fade. Hold that thought.</aside>
+</section>
+
+<section class="slide left" data-scene="drift">
+  <div class="content">
+    <h2 class="in">Everything you just touched is made of a few simple ideas.</h2>
+    <p class="big in">You already know half of them. You use them every day in motion design.</p>
+    <p class="in">But first: how is this different from what you already do?</p>
+  </div>
+  <aside class="speaker">Transition. "You already know timing, easing, weight. Here's what changes when it runs live in a browser."</aside>
+</section>
+
+<!-- ================= ACT 2 · NOT MOTION DESIGN ================= -->
+
+<section class="slide top" data-scene="react" data-focus="center" data-act-start="1">
+  <div class="content">
+    <div class="act in">Act 2 · How this differs from motion design</div>
+    <h2 class="in">A video plays. A scene listens.</h2>
+  </div>
+  <div class="cols in" style="position:absolute; left:6vw; right:6vw; bottom:16vh;">
+    <p style="text-align:center"><b>Motion design</b><br>Same bounce, every time, for everyone.</p>
+    <p style="text-align:center"><b>Real-time</b><br>Same bounce, until you get close.</p>
+  </div>
+  <div class="hint">put the cursor near each ball</div>
+  <aside class="speaker">Left is a keyframed loop: it ignores you. Right is the same bounce, but it reacts. The animation isn't finished until someone touches it.</aside>
+</section>
+
+<section class="slide left" data-scene="orbit">
+  <div class="content">
+    <div class="act in">Act 2 · How this differs from motion design</div>
+    <h2 class="in">You pick the camera. They pick the camera.</h2>
+    <p class="big in">In After Effects you frame every shot. Here the viewer can turn the world around.</p>
+    <p class="in">So every angle has to look good, not just the one you chose.</p>
+  </div>
+  <div class="hint">drag to look around</div>
+  <aside class="speaker">Drag it around live. Point out: you lose control of framing, so you design the object and the light, not the shot.</aside>
+</section>
+
+<section class="slide left" data-scene="budget">
+  <div class="content">
+    <div class="act in">Act 2 · How this differs from motion design</div>
+    <h2 class="in">You render once. They render 60 times a second.</h2>
+    <p class="in">A video renders on your machine, as long as it takes. A scene redraws on <b>their</b> phone, in about 16 milliseconds a frame.</p>
+    <div class="panel ui in">
+      <div class="meter">Objects: <span data-objects>200</span> · Draw calls: <span data-calls>–</span></div>
+      <div class="meter" data-ms>–</div>
+      <div style="height:8px; background:rgba(243,235,227,.14); border-radius:4px; overflow:hidden"><div data-bar style="height:100%; width:50%; background:#e9dfd4; transition:width .2s"></div></div>
+      <div class="btns"><button class="btn" data-add>Double the objects</button><button class="btn" data-instanced>Use instancing</button><button class="btn" data-reset>Reset</button></div>
+    </div>
+  </div>
+  <aside class="speaker">Keep doubling until the fps drops. Then turn on instancing: same cubes, one draw call, smooth again. We'll come back to instancing. Frame rate is a design decision here.</aside>
+</section>
+
+<section class="slide top" data-scene="noloop" data-focus="center">
+  <div class="content">
+    <div class="act in">Act 2 · How this differs from motion design</div>
+    <h2 class="in">A loop repeats. A simulation never does.</h2>
+  </div>
+  <div class="cols in" style="position:absolute; left:6vw; right:6vw; bottom:14vh;">
+    <p style="text-align:center"><b>Keyframed loop</b><br><span data-loops>loop #1</span>, the same path again</p>
+    <p style="text-align:center"><b>Driven by rules</b><br>never quite the same twice</p>
+  </div>
+  <aside class="speaker">Left retraces the same figure-eight every 4 seconds. Right is a few waves at odd speeds: it never lines up again. That's why these sites never feel "played back".</aside>
+</section>
+
+<section class="slide left" data-scene="drift">
+  <div class="content">
+    <div class="act in">Act 2 · How this differs from motion design</div>
+    <h2 class="in">What changes, and what you keep</h2>
+    <div class="cols in">
+      <div class="card"><h3>Changes</h3><p>Timeline → a loop that runs forever<br>Keyframes → rules and springs<br>Render once → render every frame<br>Your camera → their camera<br>One size → every screen<br>Your machine → their phone</p></div>
+      <div class="card"><h3>You keep</h3><p>Timing and easing<br>Weight and overshoot<br>Composition and light<br>Colour and grading<br>Restraint<br><b>Taste</b></p></div>
+    </div>
+  </div>
+  <aside class="speaker">The craft on the right is the hard part, and you already have it. The left column is what we'll learn next.</aside>
+</section>
+
+<!-- ================= ACT 3 · PEEL IT BACK ================= -->
+
+<section class="slide left" data-scene="layers" data-act-start="1">
+  <div class="content">
+    <div class="act in">Act 3 · Peel it back · layer 1</div>
+    <h2 class="in">It's one canvas, not a page.</h2>
+    <p class="big in">These sites are one full-screen 3D canvas, with normal HTML sitting on top.</p>
+    <p class="in">Text and buttons are still a web page. On lusion.co a script lines up 3D planes with the page's elements every frame. <b>Your layout skills still apply.</b></p>
+  </div>
+  <aside class="speaker">The 3D is a layer, not a replacement. Lusion: DOM handles text and layout, each frame a script reads element positions and draws matching planes on the canvas, then shaders add depth and distortion.</aside>
+</section>
+
+<section class="slide left" data-scene="points">
+  <div class="content">
+    <div class="act in">Act 3 · Peel it back · layer 2</div>
+    <h2 class="in">WebGL: your browser talks to the graphics card.</h2>
+    <p class="in">Every computer and phone has a chip made for drawing: the GPU. WebGL lets a web page use it. No plugin, no app.</p>
+    <p class="big in" data-label>One triangle</p>
+    <div class="btns ui in"><button class="btn" data-morph>Now draw 50,000 points</button></div>
+  </div>
+  <aside class="speaker">The GPU's whole job is drawing lots of simple things at once: triangles and pixels. Click the button: 50,000 points, moving, every frame, no sweat.</aside>
+</section>
+
+<section class="slide left" data-scene="drift">
+  <div class="content">
+    <div class="act in">Act 3 · Peel it back · layer 3</div>
+    <h2 class="in">WebGL is the engine. Three.js is the car.</h2>
+    <p class="in">Raw WebGL takes dozens of lines just to draw one triangle. Three.js wraps it so you think in scenes, cameras and lights instead.</p>
+<pre class="code in"><span class="k">const</span> scene    = <span class="k">new</span> THREE.Scene();
+<span class="k">const</span> camera   = <span class="k">new</span> THREE.PerspectiveCamera(40, w / h);
+<span class="k">const</span> renderer = <span class="k">new</span> THREE.WebGLRenderer();
+<span class="k">const</span> cube     = <span class="k">new</span> THREE.Mesh(
+  <span class="k">new</span> THREE.BoxGeometry(),            <span class="c">// the shape</span>
+  <span class="k">new</span> THREE.MeshStandardMaterial()  <span class="c">// the surface</span>
+);
+scene.add(cube, <span class="k">new</span> THREE.DirectionalLight());
+renderer.setAnimationLoop(() =&gt; renderer.render(scene, camera));</pre>
+  </div>
+  <aside class="speaker">You don't need to read code to follow this talk, but notice the words: scene, camera, light, shape, surface. That's your vocabulary already.</aside>
+</section>
+
+<section class="slide left" data-scene="anatomy">
+  <div class="content">
+    <div class="act in">Act 3 · Peel it back · layer 4</div>
+    <h2 class="in">Every scene is the same four things.</h2>
+    <p class="in">A <b>scene</b> to hold it all, a <b>camera</b> to look, <b>light</b> to see, and <b>objects</b>: a shape plus a surface. Switch them off and see what breaks.</p>
+    <div class="btns ui in">
+      <button class="btn" data-toggle="light">Light</button>
+      <button class="btn" data-toggle="object">Object</button>
+      <button class="btn" data-toggle="camera">Move camera</button>
+      <button class="btn" data-toggle="wire">Shape only</button>
+    </div>
+  </div>
+  <aside class="speaker">Light off: nothing. Object off: empty stage. "Shape only" shows the triangles under the material. Same as a 3D tool, just written down.</aside>
+</section>
+
+<section class="slide left" data-scene="loop">
+  <div class="content">
+    <div class="act in">Act 3 · Peel it back · layer 5</div>
+    <h2 class="in">No timeline. Just 60 drawings a second.</h2>
+    <p class="in">There's no keyframe track. A loop redraws the whole picture every frame, and moves things a tiny bit each time. That loop is where all the motion lives.</p>
+    <div class="panel ui in">
+      <label>Drawings per second <input type="range" data-rate min="2" max="60" step="1" value="60"> <span class="val" data-rateval>60</span></label>
+      <div class="meter">Drawn so far: <span data-drawn>0</span></div>
+    </div>
+  </div>
+  <aside class="speaker">Drag the slider down to 5. It becomes a flipbook. That's all animation is here: many drawings, each one computed live. "Delta time" just means: move by how much time passed, so it's the same speed on every screen.</aside>
+</section>
+
+<section class="slide left" data-scene="ray" data-highlight="1">
+  <div class="content">
+    <div class="act in">Act 3 · Back to what you touched</div>
+    <h2 class="in">The push was a ray.</h2>
+    <p class="big in">Each frame, your cursor becomes an invisible line shot from the camera into the scene.</p>
+    <p class="in">Anything near the line gets pushed, lit or swirled. The blocks that glow are the ones close to your ray. Lusion's floating crosses work this way.</p>
+  </div>
+  <div class="hint">watch which blocks light up</div>
+  <aside class="speaker">"Raycasting." If you already direct attention with a cursor in a 2D comp, you already think this way.</aside>
+</section>
+
+<section class="slide left" data-scene="spring">
+  <div class="content">
+    <div class="act in">Act 3 · Back to what you touched</div>
+    <h2 class="in">The follow was a spring.</h2>
+    <p class="in">Nothing plays a fixed curve. The ball chases the cursor with a spring: it overshoots, then settles. Same family as the spring easing in After Effects or Framer.</p>
+    <div class="panel ui in">
+      <label>Frequency <input type="range" data-freq min="0.4" max="4" step="0.1" value="1"> <span class="val" data-freqval>1.0 Hz</span></label>
+      <label>Damping <input type="range" data-damp min="0.1" max="1" step="0.05" value="0.6"> <span class="val" data-dampval>0.60</span></label>
+    </div>
+  </div>
+  <aside class="speaker">Starts at about Lusion's setting: roughly 1 Hz at 0.6 damping. Low damping = jelly. High = no overshoot. This is exactly the feel you already tune.</aside>
+</section>
+
+<section class="slide left" data-scene="fakephys">
+  <div class="content">
+    <div class="act in">Act 3 · Back to what you touched</div>
+    <h2 class="in">Fake physics beats real physics.</h2>
+    <p class="in">These balls have no physics engine. Each frame: pull to the middle, bump overlapping pairs apart, slow down a little. About 30 lines.</p>
+    <p class="in">Lusion's crosses run on about 2.6 KB of hand-written physics like this. Bruno Simon used a real engine, because driving a car needs suspension and collisions. <b>Pick per idea, not per habit.</b></p>
+  </div>
+  <div class="hint">push into the pile</div>
+  <aside class="speaker">Cheap tricks that feel right beat accurate simulation you don't need.</aside>
+</section>
+
+<section class="slide left" data-scene="shader">
+  <div class="content">
+    <div class="act in">Act 3 · Back to what you touched</div>
+    <h2 class="in">The light was a shader.</h2>
+    <p class="in">A shader is a tiny program that runs on the graphics card <b>once for every pixel</b>, every frame. The trails you painted earlier were a shader that also remembers the last frame. This is a simple one, live on the right:</p>
+<pre class="code in">wave = sin(x * <span class="k">waves</span> + time * <span class="k">speed</span>)
+     * cos(y * <span class="k">waves</span> - time * <span class="k">speed</span>);
+glow = 0.05 / distance(pixel, mouse);
+colour = mix(dark, terracotta, wave);
+colour += warm * glow;</pre>
+    <div class="panel ui in">
+      <label>speed <input type="range" data-speed min="0" max="4" step="0.1" value="1"> <span class="val" data-speedval>1.0</span></label>
+      <label>waves <input type="range" data-waves min="1" max="24" step="1" value="10"> <span class="val" data-wavesval>10</span></label>
+    </div>
+  </div>
+  <aside class="speaker">Glow, glitch, refraction: all shaders. Igloo even renders its UI text in WebGL because glitch effects are nearly free there. You don't need to write GLSL to start, but reading it is like reading a comp's layer stack.</aside>
+</section>
+
+<section class="slide left" data-scene="post">
+  <div class="content">
+    <div class="act in">Act 3 · Back to what you touched</div>
+    <h2 class="in">The polish is post-processing.</h2>
+    <p class="in">After the scene is drawn, the whole frame goes through effects: glow, colour split, depth of field, motion blur. <b>It's your colour grade, moved into the browser.</b></p>
+    <div class="btns ui in"><button class="btn" data-toggle="bloom">Bloom</button><button class="btn" data-toggle="rgb">Colour split (move fast)</button></div>
+  </div>
+  <aside class="speaker">Lusion's cursor trail is a velocity buffer that distorts the frame and splits RGB as you move. It's the last 20%, and the easiest place to overdo it.</aside>
+</section>
+
+<section class="slide left" data-scene="grass" data-count="80000">
+  <div class="content">
+    <div class="act in">Act 3 · Back to what you touched</div>
+    <h2 class="in">The grass was one draw call.</h2>
+    <p class="in">Drawing 80,000 separate blades would choke the GPU. <b>Instancing</b> sends one blade once, plus a list of where to put copies. The GPU stamps them all at once.</p>
+    <div class="panel ui in">
+      <div class="meter">Blades: <span data-countlabel>80,000</span> · Draw calls: <span data-calls>–</span> · <span data-fps>–</span></div>
+      <div class="btns"><button class="btn" data-count="20000">20k</button><button class="btn" data-count="80000">80k</button><button class="btn" data-count="300000">300k</button></div>
+    </div>
+  </div>
+  <aside class="speaker">Touch Grass does half a million blades this way; Rain Lab does 1,800 rain streaks. Remember the cubes slide: instancing is what turned the fps back up.</aside>
+</section>
+
+<section class="slide left" data-scene="drift">
+  <div class="content">
+    <div class="act in">Act 3 · Back to what you touched</div>
+    <h2 class="in">The secret: they cheat.</h2>
+    <p class="big in">Nobody simulates cloth or crystal growth live in a browser.</p>
+    <div class="flow in"><span>Simulate in Houdini or Blender</span><i>→</i><span>Bake into small files</span><i>→</i><span>Play and blend them live</span></div>
+    <p class="in" style="margin-top:22px">Lusion baked cloth this way. Igloo grows each ice block with an algorithm, then compresses it for the browser. Their own rule: <b>you don't need to do everything in real time.</b></p>
+    <p class="in">And they budget hard: Lusion caps pixel ratio at 1.5. Bruno loads his physics engine late so the intro never waits.</p>
+  </div>
+  <aside class="speaker">Precompute the heavy stuff, keep live only what needs to react. Frame rate is the price: test on a mid-range Android, not your MacBook.</aside>
+</section>
+
+<!-- ================= ACT 4 · HOW THE SITES ARE BUILT ================= -->
+
+<section class="slide" data-scene="drift" data-act-start="1">
+  <div class="content">
+    <div class="act in">Act 4 · Now you can read these sites</div>
+    <h2 class="in">The folder of sites I open just to play</h2>
+    <div class="gallery in">
+      <figure><img src="img/igloo.jpg" alt="Igloo Inc"><figcaption>Igloo Inc · abeto × Bureaux</figcaption></figure>
+      <figure><img src="img/lusion.jpg" alt="Lusion"><figcaption>Lusion · lusion.co</figcaption></figure>
+      <figure><img src="img/bruno.jpg" alt="Bruno Simon"><figcaption>Bruno Simon · bruno-simon.com</figcaption></figure>
+      <figure><img src="img/touchgrass.jpg" alt="Touch Grass"><figcaption>Touch Grass · RockENZO</figcaption></figure>
+    </div>
+    <div class="names in">
+      <div class="card"><h3>Oryzo</h3><p>Lusion's fake "AI" cork coaster. Feels heavy.</p></div>
+      <div class="card"><h3>BlueYard</h3><p>Unseen Studio. A calm fluid orb that follows you.</p></div>
+      <div class="card"><h3>Rain Lab</h3><p>1,800 rain streaks that deflect around the cursor.</p></div>
+      <div class="card"><h3>The Quiet Room</h3><p>Mine. A rainy window; every light is a real person.</p></div>
+    </div>
+  </div>
+  <aside class="speaker">Screenshots taken 7 Dec 2026. Open one or two live if the Wi-Fi is good: igloo.inc, lusion.co, bruno-simon.com.</aside>
+</section>
+
+<section class="slide" data-scene="drift">
+  <div class="content">
+    <div class="act in">Act 4 · Now you can read these sites</div>
+    <h2 class="in">Each one is a recipe of what you just learned</h2>
+    <div class="recipes in">
+      <div class="card recipe"><h3>Igloo Inc</h3><p>Scroll moves the camera; the igloo builds itself.</p><div class="chips"><span class="chip">baked growth</span><span class="chip">shaders</span><span class="chip">WebGL text</span><span class="chip">post</span></div></div>
+      <div class="card recipe"><h3>Lusion</h3><p>Glossy crosses you shove with the cursor.</p><div class="chips"><span class="chip">one canvas + HTML</span><span class="chip">ray</span><span class="chip">fake physics</span><span class="chip">springs</span><span class="chip">baked cloth</span><span class="chip">post</span></div></div>
+      <div class="card recipe"><h3>Bruno Simon</h3><p>A portfolio you drive through.</p><div class="chips"><span class="chip">real physics engine</span><span class="chip">models from Blender</span><span class="chip">lazy loading</span></div></div>
+      <div class="card recipe"><h3>Touch Grass</h3><p>A meadow that parts under your hand.</p><div class="chips"><span class="chip">instancing</span><span class="chip">ray</span><span class="chip">shaders</span></div></div>
+      <div class="card recipe"><h3>Rain Lab</h3><p>Rain in real depth, bending around you.</p><div class="chips"><span class="chip">instancing</span><span class="chip">ray</span><span class="chip">ripples</span></div></div>
+      <div class="card recipe"><h3>BlueYard</h3><p>A two-colour fluid orb.</p><div class="chips"><span class="chip">shaders</span><span class="chip">springs</span></div></div>
+      <div class="card recipe"><h3>Oryzo</h3><p>A coaster that reacts when hovered.</p><div class="chips"><span class="chip">ray</span><span class="chip">springs</span><span class="chip">weight</span></div></div>
+      <div class="card recipe"><h3>The Quiet Room</h3><p>Rain on glass, live presence.</p><div class="chips"><span class="chip">shaders</span><span class="chip">instancing</span><span class="chip">one canvas + HTML</span></div></div>
+    </div>
+  </div>
+  <aside class="speaker">The payoff: every site is the same handful of ingredients. What makes them different is direction and restraint, not code volume.</aside>
+</section>
+
+<section class="slide left" data-scene="rain">
+  <div class="content">
+    <div class="act in">Act 4 · Where AI fits</div>
+    <h2 class="in">I built The Quiet Room in about a day.</h2>
+    <p class="in">One HTML file, Three.js from the web, and a small server for presence.</p>
+    <p class="big in">The idea, the pacing, the palette and the music were mine. AI wrote the Three.js parts I couldn't.</p>
+    <p class="in">I said so publicly on the project page.</p>
+  </div>
+  <aside class="speaker">Be upfront. The point isn't "AI made it". It's that taste is now the bottleneck, not code.</aside>
+</section>
+
+<section class="slide left" data-scene="drift">
+  <div class="content">
+    <div class="act in">Act 4 · Where AI fits</div>
+    <h2 class="in">AI is a very fast junior with no taste.</h2>
+    <div class="cols in">
+      <div class="card"><h3>Good at</h3><p>The setup code: scene, camera, resize, loop<br>A first shader draft from words<br>Explaining other people's code<br>Decoding WebGL's cryptic errors</p></div>
+      <div class="card"><h3>Can't do for you</h3><p>Art direction<br>Feel: easing, weight, restraint<br>Noticing your scene is too heavy<br>Knowing when to stop</p></div>
+    </div>
+    <div class="flow in"><span>Describe the scene</span><i>→</i><span>Run it</span><i>→</i><span>Look</span><i>→</i><span>"Slower, heavier rain"</span><i>→</i><span>Screenshot it back</span></div>
+  </div>
+  <aside class="speaker">The loop that works: describe, run, look, then talk in adjustments. Paste a screenshot when words fail. You supply the taste.</aside>
+</section>
+
+<section class="slide left" data-scene="lanterns">
+  <div class="content">
+    <div class="act in">Act 4 · Where AI fits · live</div>
+    <h2 class="in">One prompt, one scene.</h2>
+    <div class="prompt in">"Warm paper lanterns drifting up over dark, still water. Slow. Their light reflects in the water."</div>
+    <p class="in">The scene behind this text was written by AI from that prompt. Then a human says: slower, fewer, warmer.</p>
+    <p class="in">Try it live: open Claude or ChatGPT, paste the prompt, ask for "one HTML file using three.js".</p>
+  </div>
+  <aside class="speaker">Option: do it live on stage with the prompt, then iterate twice out loud ("fewer lanterns", "camera lower"). If Wi-Fi fails, this slide is the backup.</aside>
+</section>
+
+<!-- ================= ACT 5 · WHAT YOU CAN BUILD ================= -->
+
+<section class="slide top" data-scene="ideas" data-focus="center" data-act-start="1">
+  <div class="content">
+    <div class="act in">Act 5 · What you can build with this</div>
+    <h2 class="in">Not just websites.</h2>
+  </div>
+  <div class="hint">push the ideas around (yes, it's the ray again)</div>
+  <aside class="speaker">Walk through 4 or 5 that fit this room. Point out the deck itself is #1, and that these cards use the ray and springs from earlier.</aside>
+</section>
+
+<section class="slide left" data-scene="drift">
+  <div class="content">
+    <div class="act in">Act 5 · Start here</div>
+    <h2 class="in">What to learn, in order</h2>
+    <ol class="steps in">
+      <li>Scene, camera, renderer, one spinning cube. An evening.</li>
+      <li>The render loop and delta time.</li>
+      <li>Raycasting: the cursor in 3D.</li>
+      <li>Shaders: read first, write later.</li>
+      <li>Render targets: how trails and fluids work.</li>
+      <li>Instancing: thousands for the price of one.</li>
+      <li>Post-processing, and when to stop.</li>
+      <li>Assets: Blender → glTF, compressed, lazy-loaded.</li>
+    </ol>
+  </div>
+  <aside class="speaker">This is the same order as the talk. Steps 1–3 are a weekend.</aside>
+</section>
+
+<section class="slide left" data-scene="drift">
+  <div class="content">
+    <div class="act in">Act 5 · Start here</div>
+    <h2 class="in">Build one this week.</h2>
+    <p class="big in">One scene. One idea. One interaction. Ship it like a sketch, not a product.</p>
+    <ul class="in">
+      <li>Start from a Codrops tutorial, not a blank file.</li>
+      <li>Or fork open source: Bruno Simon's portfolio (MIT), Henry Heffernan's 90s computer room, the Touch Grass meadow.</li>
+      <li>Write React? Use React Three Fiber. Don't? One HTML file with Three.js is enough.</li>
+      <li>Borrow openly: rain on glass, sparklers, fluid sims. This community shares everything.</li>
+    </ul>
+  </div>
+  <aside class="speaker">The Quiet Room is literally one HTML file. Lower the bar.</aside>
+</section>
+
+<section class="slide" data-scene="drift">
+  <div class="content">
+    <div class="act in">Act 5 · Free tools</div>
+    <h2 class="in">Don't want to code? Start here.</h2>
+    <div class="tools in">
+      <div><b>Spline</b>Design 3D in the browser, export to the web.</div>
+      <div><b>Unicorn Studio</b>Layered WebGL effects, no code.</div>
+      <div><b>Framer</b>Drop 3D and shader components into a site.</div>
+      <div><b>Blender</b>Free modelling for your assets.</div>
+      <div><b>Studio3</b>An early open-source 3D slide editor (unfinished).</div>
+      <div><b>web-presenter</b>The open-source deck this talk runs on.</div>
+    </div>
+    <h2 class="in" style="font-size:clamp(28px,3vw,44px); margin-top:34px">Ready to code? Learn here.</h2>
+    <div class="tools in">
+      <div><b>Three.js Journey</b>Bruno Simon's course. The fastest serious path.</div>
+      <div><b>The Book of Shaders</b>The friendly shader primer.</div>
+      <div><b>Codrops</b>Free tutorials with full source.</div>
+      <div><b>React Three Fiber</b>Three.js as React components.</div>
+      <div><b>Shadertoy</b>Read and fork shaders in the browser.</div>
+      <div><b>threejs.org</b>Docs and the official examples.</div>
+      <div><b>Awwwards Three.js</b>What the best looks like this month.</div>
+      <div><b>webgpu.com</b>Write-ups of how big sites were built.</div>
+      <div><b>GSAP + ScrollTrigger</b>Scroll-driven camera moves.</div>
+    </div>
+  </div>
+  <aside class="speaker">Everything here is free to open.</aside>
+</section>
+
+<section class="slide left" data-scene="rain">
+  <div class="content">
+    <p class="quote in">The studios win on direction and restraint, not code volume.</p>
+    <p class="big in" style="margin-top:24px">Taste is the moat. And now anyone with taste can ship.</p>
+    <p class="in" style="margin-top:28px">Thank you. · Sourav</p>
+  </div>
+  <aside class="speaker">Facts checked 7 Dec 2026, from the teams' own case studies on Awwwards and webgpu.com, and from public source code.</aside>
+</section>
+
+</div>
+
+<div class="chrome">
+  <div class="dots"></div>
+  <div class="counter"><span class="num">1 / 1</span><button class="navbtn nav-prev" aria-label="Previous slide">‹</button><button class="navbtn nav-next" aria-label="Next slide">›</button></div>
+</div>
+<div class="notes"><div class="lbl">Speaker notes · N to hide</div><div class="body"></div></div>
+
+<script type="module" src="engine/deck.js"></script>
+</body>
+</html>
