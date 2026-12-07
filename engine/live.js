@@ -47,22 +47,43 @@ export async function initLive(deck) {
   const close = el('button', 'live-x', '×'); close.type = 'button'; close.setAttribute('aria-label', 'Close comments'); ph.appendChild(close); panel.appendChild(ph);
   const list = el('div', 'live-list'); panel.appendChild(list);
   const form = el('form', 'live-form'); panel.appendChild(form);
-  const nameIn = el('input'); nameIn.placeholder = 'Your first name'; nameIn.maxLength = 30; nameIn.value = localStorage.getItem('deck-name') || '';
+  const chanRef = { c: null };
+  let myName = localStorage.getItem('deck-name') || '';
+  const asLine = el('div', 'live-as'); const asName = el('b'); const change = el('button', 'live-change', 'change'); change.type = 'button';
+  asLine.append(document.createTextNode('Commenting as '), asName, document.createTextNode(' · '), change);
   const textIn = el('textarea'); textIn.placeholder = 'Say something or ask a question'; textIn.maxLength = 280; textIn.rows = 2;
   const send = el('button', 'live-send', 'Send'); send.type = 'submit';
-  form.append(nameIn, textIn, send);
+  form.append(asLine, textIn, send);
+  const showName = () => { asName.textContent = myName || 'Guest'; };
+  showName();
+
+  // welcome card: ask for a name once, when someone first opens the link
+  const welcome = el('div', 'live-welcome'); const card = el('form', 'live-wcard');
+  const wIn = el('input'); wIn.placeholder = 'Your first name'; wIn.maxLength = 30; wIn.setAttribute('aria-label', 'Your first name');
+  const wGo = el('button', 'live-send', 'Join'); wGo.type = 'submit';
+  const wSkip = el('button', 'live-change', 'Skip, join as Guest'); wSkip.type = 'button';
+  const wRow = el('div', 'live-wrow'); wRow.append(wIn, wGo);
+  card.append(el('div', 'live-wk', 'Welcome'), el('h3', null, 'What should we call you?'), el('p', null, 'Your name shows next to your comments. You can play with every slide, react and comment while the talk is on.'), wRow, wSkip);
+  welcome.appendChild(card); ui.appendChild(welcome);
+  const openWelcome = () => { wIn.value = myName; welcome.classList.add('open'); setTimeout(() => wIn.focus(), 50); };
+  const closeWelcome = () => welcome.classList.remove('open');
+  const setName = n => { myName = clip(n, 30); if (myName) localStorage.setItem('deck-name', myName); else localStorage.removeItem('deck-name'); showName(); if (chanRef.c) chanRef.c.track({ role: isPresenter ? 'presenter' : 'viewer', name: myName || 'Guest' }); };
+  card.onsubmit = ev => { ev.preventDefault(); setName(wIn.value); closeWelcome(); };
+  wSkip.onclick = () => { localStorage.setItem('deck-name-asked', '1'); closeWelcome(); };
+  change.onclick = openWelcome;
+  if (!isPresenter && !myName && !localStorage.getItem('deck-name-asked')) openWelcome();
   const toasts = el('div', 'live-toasts'); ui.appendChild(toasts);
   const floaters = el('div', 'live-floaters'); document.body.appendChild(floaters);
   let unread = 0;
   const setUnread = n => { unread = n; cNum.textContent = n ? ' · ' + n : ''; };
-  cBtn.onclick = () => { panel.classList.toggle('open'); if (panel.classList.contains('open')) { setUnread(0); (nameIn.value ? textIn : nameIn).focus(); } };
+  cBtn.onclick = () => { panel.classList.toggle('open'); if (panel.classList.contains('open')) { setUnread(0); textIn.focus(); } };
   close.onclick = () => panel.classList.remove('open');
-  if (nameIn.value) nameIn.style.display = 'none';
 
   // ---------- realtime ----------
   const sb = createClient(SUPABASE_URL, SUPABASE_KEY, { realtime: { params: { eventsPerSecond: 20 } } });
   const me = Math.random().toString(36).slice(2, 10);
   const channel = sb.channel('threejs-talk:' + room, { config: { broadcast: { self: false }, presence: { key: me } } });
+  chanRef.c = channel;
 
   // audience state
   let lastSeq = 0, lastHeard = 0, following = false;
@@ -106,11 +127,9 @@ export async function initLive(deck) {
   function react(e) { if (!canReact()) return; floatEmoji(e); channel.send({ type: 'broadcast', event: 'react', payload: { e } }); }
   form.onsubmit = ev => {
     ev.preventDefault();
-    const name = clip(nameIn.value, 30), text = clip(textIn.value, 280);
-    if (!name) { nameIn.style.display = ''; nameIn.focus(); return; }
+    const name = myName || 'Guest', text = clip(textIn.value, 280);
     if (!text) return;
     if (!canComment()) { textIn.placeholder = 'Slow down a little, then try again'; return; }
-    localStorage.setItem('deck-name', name); nameIn.style.display = 'none';
     const c = { id: me + '-' + Date.now(), name, text, slide: deck.getCur() + 1 };
     textIn.value = ''; addComment(c, false); setUnread(0);
     channel.send({ type: 'broadcast', event: 'comment', payload: c });
@@ -147,7 +166,7 @@ export async function initLive(deck) {
     .on('presence', { event: 'sync' }, setBadge)
     .subscribe(async status => {
       if (status !== 'SUBSCRIBED') return;
-      await channel.track({ role: isPresenter ? 'presenter' : 'viewer' });
+      await channel.track({ role: isPresenter ? 'presenter' : 'viewer', name: myName || (isPresenter ? 'Presenter' : 'Guest') });
       if (isPresenter) { announce(); } else channel.send({ type: 'broadcast', event: 'hello', payload: {} });
       setBadge();
     });
