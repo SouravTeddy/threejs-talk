@@ -23,6 +23,7 @@ Talk on the call as usual, but instead of sharing your screen, send everyone the
 - When you stop presenting, the audience link goes back to normal free browsing after about 12 seconds.
 - Runs on Supabase Realtime broadcast: nothing is stored. Late joiners land on your current slide and get recent comments.
 - Want a separate room for a second talk? Add `?room=name` to both links.
+- **Icebreaker poll:** on slide 1 the presenter sees a **Start the poll** button. It opens a floating card on everyone's screen asking "Do you know Three.js?". Each vote falls as a drop into one of two pools of cube water (crown splash, jet, ripples), and each pool's level is the live score. One vote per person; the presenter's browser counts and signs the tally. **Reset** starts a fresh poll, **Close poll** hides it for everyone.
 
 ## Keys
 
@@ -47,5 +48,8 @@ Talk on the call as usual, but instead of sharing your screen, send everyone the
 - `img/`: site screenshots from the talk notes (taken 7 Dec 2026)
 
 ## Credits
+
+The poll's pools borrow the cube-field ripple idea from [rain-drops](https://github.com/iondrimba/rain-drops) (MIT, Ion Drimba F.) and the stages of a real splash as described in [A Stone's Throw](https://github.com/azabrod1/AStonesThrow). All poll code is original.
+
 
 Slide structure and navigation pattern adapted from [web-presenter](https://github.com/schlunsen/web-presenter) (MIT). Narration and avatar features removed.

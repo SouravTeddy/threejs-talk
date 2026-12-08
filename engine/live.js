@@ -2,6 +2,7 @@
 // Runs on Supabase Realtime broadcast (no database). Slide changes are signed with the
 // presenter's private key (kept only in the presenter link), so nobody else can move the room.
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/+esm';
+import { initPoll } from './poll.js';
 
 const SUPABASE_URL = 'https://vrffwhbrxsgvelqdnomx.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_3uEYQexf9H7pJkfPrIiD3Q_MjLhzhFP';
@@ -84,6 +85,7 @@ export async function initLive(deck) {
   const me = Math.random().toString(36).slice(2, 10);
   const channel = sb.channel('threejs-talk:' + room, { config: { broadcast: { self: false }, presence: { key: me } } });
   chanRef.c = channel;
+  const poll = initPoll({ isPresenter, room, me, sign, verify, broadcast: (event, payload) => channel.send({ type: 'broadcast', event, payload }) });
 
   // audience state
   let lastSeq = 0, lastHeard = 0, following = false;
@@ -160,7 +162,9 @@ export async function initLive(deck) {
       const h = await verify(payload); if (!h || h.room !== room || !Array.isArray(h.comments)) return;
       h.comments.forEach(c => addComment(c, true));
     })
-    .on('broadcast', { event: 'hello' }, () => { announce(); sendHistory(); })
+    .on('broadcast', { event: 'hello' }, () => { announce(); sendHistory(); poll.onHello(); })
+    .on('broadcast', { event: 'poll' }, ({ payload }) => poll.onPoll(payload))
+    .on('broadcast', { event: 'vote' }, ({ payload }) => poll.onVote(payload))
     .on('broadcast', { event: 'react' }, ({ payload }) => floatEmoji(payload && payload.e))
     .on('broadcast', { event: 'comment' }, ({ payload }) => addComment(payload, false))
     .on('presence', { event: 'sync' }, setBadge)
@@ -179,7 +183,7 @@ export async function initLive(deck) {
     badge.after(copy);
   } else {
     // if the presenter goes quiet, let people browse on their own
-    setInterval(() => { if (following && Date.now() - lastHeard > 12000) { following = false; deck.setLocked(false); setBadge(); } }, 2000);
+    setInterval(() => { if (following && Date.now() - lastHeard > 12000) { following = false; deck.setLocked(false); setBadge(); poll.presenterLeft(); } }, 2000);
   }
   setBadge();
 }
